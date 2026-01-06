@@ -1,0 +1,33 @@
+galaxy_info:
+  role_name: snmp_exporter
+  author: Anuj Nathani
+  description: >
+    Installs and configures the Prometheus SNMP Exporter.
+    Generates snmp.yml using the upstream generator and supports
+    SNMPv3 authPriv authentication for secure network monitoring.
+
+  company: ""
+  license: MIT
+  min_ansible_version: "2.12"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+
+  galaxy_tags:
+    - prometheus
+    - snmp
+    - snmp_exporter
+    - snmpv3
+    - monitoring
+    - observability
+    - networking
+    - devops
+
+dependencies: []

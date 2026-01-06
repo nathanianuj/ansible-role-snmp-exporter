@@ -1,0 +1,91 @@
+- name: Install required packages
+  apt:
+    name:
+      - curl
+      - wget
+      - unzip
+      - git
+      - make
+      - build-essential
+      - libsnmp-dev
+      - snmp
+      - snmp-mibs-downloader
+      - golang-go
+    update_cache: yes
+
+- name: Download SNMP Exporter
+  get_url:
+    url: "https://github.com/prometheus/snmp_exporter/releases/download/v{{ snmp_exporter_version }}/snmp_exporter-{{ snmp_exporter_version }}.linux-amd64.tar.gz"
+    dest: /tmp/snmp_exporter.tar.gz
+
+- name: Extract SNMP Exporter
+  unarchive:
+    src: /tmp/snmp_exporter.tar.gz
+    dest: /tmp
+    remote_src: yes
+
+- name: Install SNMP Exporter binary
+  copy:
+    src: "/tmp/snmp_exporter-{{ snmp_exporter_version }}.linux-amd64/snmp_exporter"
+    dest: /usr/local/bin/snmp_exporter
+    mode: '0755'
+    remote_src: yes
+
+- name: Create config directory
+  file:
+    path: /etc/snmp_exporter
+    state: directory
+
+- name: Clone SNMP Exporter repo
+  git:
+    repo: https://github.com/prometheus/snmp_exporter.git
+    dest: /opt/snmp_exporter
+    version: main
+    force: yes
+
+- name: Install Go dependencies
+  command: go mod tidy
+  args:
+    chdir: /opt/snmp_exporter/generator
+
+- name: Deploy generator.yml
+  template:
+    src: generator.yml.j2
+    dest: /opt/snmp_exporter/generator/generator.yml
+
+- name: Enable all MIBs
+  replace:
+    path: /etc/snmp/snmp.conf
+    regexp: '^mibs\s*:'
+    replace: '#mibs :'
+
+- name: Generate snmp.yml
+  command: make generate NOFAIL=true
+  args:
+    chdir: /opt/snmp_exporter/generator
+
+- name: Copy snmp.yml to config directory
+  copy:
+    src: /opt/snmp_exporter/generator/snmp.yml
+    dest: /etc/snmp_exporter/snmp.yml
+    remote_src: yes
+
+- name: Create default options file
+  template:
+    src: snmp_exporter.default.j2
+    dest: /etc/default/snmp_exporter
+
+- name: Create systemd service
+  template:
+    src: snmp_exporter.service.j2
+    dest: /etc/systemd/system/snmp_exporter.service
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start SNMP Exporter
+  systemd:
+    name: snmp_exporter
+    enabled: yes
+    state: started

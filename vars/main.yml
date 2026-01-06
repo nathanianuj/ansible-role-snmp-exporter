@@ -1,0 +1,7 @@
+snmp_exporter_version: "0.29.0"
+snmp_exporter_port: 9116
+
+snmp_user: Hero
+snmp_auth_password: Hero12345
+snmp_priv_password: Hero12345
+snmp_target: 10.12.242.150
