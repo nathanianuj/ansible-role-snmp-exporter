@@ -1,3 +1,21 @@
+Note: This installation Step can be done in Virtual machine or on containers. I manuall created 4 containers using incus.
+
+Use below command inside your VM
+Command: ssh-keygen -t ed25519 -C "router"
+By default, this creates two files:
+
+~/.ssh/id_ed25519 (private key)
+
+~/.ssh/id_ed25519.pub (public key)
+
+Copy the public key to your container:
+Add the contents of your public key (id_ed25519.pub) to the container’s ~/.ssh/authorized_keys
+
+Change Permission:
+chown -R ubuntu:ubuntu /home/ubuntu/.ssh
+chmod 700 /home/ubuntu/.ssh
+chmod 600 /home/ubuntu/.ssh/authorized_keys
+
 # Ansible Role: snmp_exporter
 
 This Ansible role installs and configures the **Prometheus SNMP Exporter** on a Linux host. It supports generating `snmp.yml` using the upstream **snmp_exporter generator**, including **SNMPv3 authPriv** configuration, and runs the exporter as a **systemd service**.
